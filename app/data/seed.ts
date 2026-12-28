@@ -22,6 +22,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: true,
     porsi: 'Porsi 1–2 org',
     favoritCount: 348,
+    gambar: '/images/menu/gurame-bakar.png',
     visualKey: 'gurame',
   },
   {
@@ -34,6 +35,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: true,
     porsi: 'Porsi 1 org',
     favoritCount: 274,
+    gambar: '/images/menu/nila-goreng.png',
     visualKey: 'nila',
   },
   {
@@ -46,6 +48,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: true,
     porsi: 'Porsi 1 org',
     favoritCount: 192,
+    gambar: '/images/menu/lele-bakar.png',
     visualKey: 'lele',
   },
   {
@@ -58,6 +61,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: true,
     porsi: '350 ml',
     favoritCount: 410,
+    gambar: '/images/menu/es-jeruk.png',
     visualKey: 'es-jeruk',
   },
   {
@@ -70,6 +74,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: true,
     porsi: '350 ml',
     favoritCount: 518,
+    gambar: '/images/menu/es-teh.png',
     visualKey: 'es-teh',
   },
   {
@@ -82,6 +87,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: false,
     porsi: 'Porsi 2 org',
     favoritCount: 163,
+    gambar: '/images/menu/cah-kangkung.png',
     visualKey: 'kangkung',
   },
   {
@@ -94,6 +100,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: true,
     porsi: 'Isi 4 potong',
     favoritCount: 289,
+    gambar: '/images/menu/tempe-mendoan.png',
     visualKey: 'mendoan',
   },
   {
@@ -106,6 +113,7 @@ export const SEED_MENUS: MenuDTO[] = [
     stokTersedia: true,
     porsi: 'Porsi 2 org',
     favoritCount: 140,
+    gambar: '/images/menu/sambal-lalapan.png',
     visualKey: 'sambal',
   },
 ]

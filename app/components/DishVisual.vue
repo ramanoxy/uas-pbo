@@ -25,15 +25,15 @@ const sizeClasses: Record<'sm' | 'md' | 'hero', string> = {
 
 <template>
   <div
-    class="relative shrink-0 overflow-hidden bg-[#1E293B] shadow-[0_8px_20px_rgba(15,23,42,0.22)] ring-2 ring-[#0F172A]/85 transition-transform duration-300"
+    class="relative shrink-0 overflow-hidden bg-[#1E293B] shadow-[0_10px_22px_rgba(15,23,42,0.24)] ring-2 ring-[#0F172A]/85 transition-transform duration-300 ease-out"
     :class="[sizeClasses[size], dimmed ? 'opacity-45 grayscale-[30%]' : '']"
   >
-    <!-- Real Menu Photo Slot (auto-crops cleanly when real Janti Park photo URL is provided) -->
+    <!-- Real Menu Photo Slot (slightly scaled so dark ceramic rim fills circle cleanly edge-to-edge) -->
     <img
       v-if="gambar"
       :src="gambar"
       :alt="alt"
-      class="h-full w-full object-cover"
+      class="h-full w-full scale-[1.12] object-cover transition-transform duration-500 ease-out"
       loading="lazy"
     >
 

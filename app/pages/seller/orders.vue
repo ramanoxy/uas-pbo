@@ -70,7 +70,10 @@ function handleNextStage(order: PesananDTO, next: StatusPesanan) {
         <span
           class="inline-flex items-center gap-2 rounded-full border border-[#0284C7]/25 bg-[#E0F2FE] px-3.5 py-1.5 text-xs font-bold text-[#0369A1]"
         >
-          <RefreshCw class="h-3.5 w-3.5" />
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0284C7] opacity-75" />
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-[#0284C7]" />
+          </span>
           Sinkron Real-Time Aktif
         </span>
       </div>
@@ -130,12 +133,14 @@ function handleNextStage(order: PesananDTO, next: StatusPesanan) {
       <!-- 3-Column Order Cards Grid -->
       <div
         v-if="filteredOrders.length > 0"
+        :key="activeTab"
         class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3"
       >
         <article
-          v-for="order in filteredOrders"
+          v-for="(order, idx) in filteredOrders"
           :key="order.idPesanan"
-          class="flex flex-col justify-between rounded-2xl border-2 bg-white p-4 shadow-sm"
+          class="animate-card-enter flex flex-col justify-between rounded-2xl border-2 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md"
+          :style="{ animationDelay: `${idx * 45}ms` }"
           :class="cardBorderClass(order)"
         >
           <div>

@@ -324,7 +324,8 @@ function openOrdersTracker() {
               <ShoppingBag class="h-5 w-5" />
               <span
                 v-if="cartTotalItems > 0 || tableOrders.length > 0"
-                class="absolute -top-2 -right-2.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#E05A47] px-1 text-[11px] font-bold text-white tabular-nums"
+                :key="cartTotalItems || tableOrders.length"
+                class="animate-badge-pop absolute -top-2 -right-2.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#E05A47] px-1 text-[11px] font-bold text-white tabular-nums"
               >
                 {{ cartTotalItems > 0 ? cartTotalItems : tableOrders.length }}
               </span>
@@ -392,12 +393,13 @@ function openOrdersTracker() {
         </div>
 
         <!-- 2-Column Editorial Menu Grid -->
-        <div class="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-6">
+        <div :key="`${selectedCategory}-${selectedSubCategory}`" class="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-6">
           <button
-            v-for="item in filteredMenus"
+            v-for="(item, idx) in filteredMenus"
             :key="item.idMenu"
             type="button"
-            class="group flex flex-col text-left transition"
+            class="animate-card-enter group flex flex-col text-left transition-transform duration-200 active:scale-[0.97]"
+            :style="{ animationDelay: `${idx * 55}ms` }"
             :class="item.stokTersedia ? 'cursor-pointer' : 'cursor-not-allowed'"
             :disabled="!item.stokTersedia"
             @click="openDetail(item)"
@@ -457,7 +459,7 @@ function openOrdersTracker() {
                     :alt="item.nama"
                     size="md"
                     :dimmed="!item.stokTersedia"
-                    class="group-hover:scale-[1.03]"
+                    class="group-hover:-translate-y-1 group-hover:scale-[1.06] group-hover:rotate-2"
                   />
                   <span
                     v-if="getMenuQtyInCart(item.idMenu) > 0"
@@ -513,75 +515,80 @@ function openOrdersTracker() {
         </div>
       </main>
 
-      <!-- Floating Sticky Cart Bar -->
-      <div
-        v-if="activeView === 'menu' && cartTotalItems > 0"
-        class="sticky right-0 bottom-0 left-0 z-30 bg-gradient-to-t from-[#F7F4ED] via-[#F7F4ED]/95 to-transparent px-4 pt-3 pb-4"
-      >
-        <button
-          type="button"
-          class="flex min-h-[60px] w-full items-center justify-between rounded-2xl bg-[#0284C7] px-4 py-3 text-white shadow-[0_12px_28px_rgba(2,132,199,0.35)] transition hover:bg-[#0369A1]"
-          @click="activeView = 'checkout'"
+      <!-- Floating Sticky Cart Bar with Spring Pop-Up -->
+      <Transition name="cart-pop">
+        <div
+          v-if="activeView === 'menu' && cartTotalItems > 0"
+          class="sticky right-0 bottom-0 left-0 z-30 bg-gradient-to-t from-[#F7F4ED] via-[#F7F4ED]/95 to-transparent px-4 pt-3 pb-4"
         >
-          <div class="flex items-center gap-3">
-            <span
-              class="rounded-full bg-[#FACC15] px-2.5 py-1 text-xs font-extrabold text-[#0F172A] tabular-nums"
-            >
-              {{ cartTotalItems }} item
+          <button
+            type="button"
+            class="flex min-h-[60px] w-full items-center justify-between rounded-2xl bg-[#0284C7] px-4 py-3 text-white shadow-[0_12px_28px_rgba(2,132,199,0.35)] transition duration-200 hover:bg-[#0369A1] active:scale-[0.98]"
+            @click="activeView = 'checkout'"
+          >
+            <div class="flex items-center gap-3">
+              <span
+                :key="cartTotalItems"
+                class="animate-badge-pop rounded-full bg-[#FACC15] px-2.5 py-1 text-xs font-extrabold text-[#0F172A] tabular-nums"
+              >
+                {{ cartTotalItems }} item
+              </span>
+              <span class="text-base font-extrabold tabular-nums">
+                {{ formatRupiah(cartTotalPrice) }}
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-sm font-bold">
+              <span>Lihat Pesanan</span>
+              <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </span>
-            <span class="text-base font-extrabold tabular-nums">
-              {{ formatRupiah(cartTotalPrice) }}
-            </span>
-          </div>
-          <span class="inline-flex items-center gap-1.5 text-sm font-bold">
-            <span>Lihat Pesanan</span>
-            <ArrowRight class="h-4 w-4" />
-          </span>
-        </button>
-      </div>
+          </button>
+        </div>
+      </Transition>
 
       <!-- ========================================================= -->
       <!-- VIEW 2: BUYER / ITEM DETAIL (Hero Plate + Biru Muda Panel)-->
       <!-- ========================================================= -->
-      <main v-if="activeView === 'detail' && detailMenu" class="flex flex-1 flex-col">
-        <!-- Top Warm Cream Hero Half -->
-        <div class="relative flex flex-col items-center px-4 pt-3 pb-5">
-          <div class="flex w-full items-center justify-between">
-            <button
-              type="button"
-              class="flex h-11 w-11 items-center justify-center rounded-full text-[#E05A47] transition hover:bg-[#E05A47]/10"
-              aria-label="Kembali ke menu"
-              @click="activeView = 'menu'"
-            >
-              <ArrowLeft class="h-6 w-6" />
-            </button>
-          </div>
+      <Transition name="view-slide">
+        <main v-if="activeView === 'detail' && detailMenu" class="flex flex-1 flex-col">
+          <!-- Top Warm Cream Hero Half -->
+          <div class="relative flex flex-col items-center px-4 pt-3 pb-5">
+            <div class="flex w-full items-center justify-between">
+              <button
+                type="button"
+                class="flex h-11 w-11 items-center justify-center rounded-full text-[#E05A47] transition hover:bg-[#E05A47]/10 active:scale-90"
+                aria-label="Kembali ke menu"
+                @click="activeView = 'menu'"
+              >
+                <ArrowLeft class="h-6 w-6" />
+              </button>
+            </div>
 
-          <DishVisual
-            :visual-key="detailMenu.visualKey"
-            :gambar="detailMenu.gambar"
-            :alt="detailMenu.nama"
-            size="hero"
-            class="-mt-2"
-          />
+            <DishVisual
+              :key="detailMenu.idMenu"
+              :visual-key="detailMenu.visualKey"
+              :gambar="detailMenu.gambar"
+              :alt="detailMenu.nama"
+              size="hero"
+              class="animate-hero-plate -mt-2"
+            />
 
-          <div class="mt-5 flex w-full items-center justify-between gap-2">
-            <h1 class="text-[22px] font-extrabold tracking-tight text-[#0369A1]">
-              {{ detailMenu.nama }}
-            </h1>
-            <button
-              type="button"
-              class="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-[#E05A47]/10"
-              aria-label="Favorit"
-              @click="detailLiked = !detailLiked"
-            >
-              <Heart
-                class="h-6 w-6 text-[#E05A47]"
-                :class="detailLiked ? 'fill-[#E05A47]' : ''"
-              />
-            </button>
+            <div class="mt-5 flex w-full items-center justify-between gap-2">
+              <h1 class="text-[22px] font-extrabold tracking-tight text-[#0369A1]">
+                {{ detailMenu.nama }}
+              </h1>
+              <button
+                type="button"
+                class="flex h-11 w-11 items-center justify-center rounded-full transition hover:bg-[#E05A47]/10 active:scale-90"
+                aria-label="Favorit"
+                @click="detailLiked = !detailLiked"
+              >
+                <Heart
+                  class="h-6 w-6 text-[#E05A47] transition-transform duration-200"
+                  :class="detailLiked ? 'animate-badge-pop fill-[#E05A47] scale-110' : ''"
+                />
+              </button>
+            </div>
           </div>
-        </div>
 
         <!-- Bottom Full-Bleed Biru Muda Detail Panel -->
         <div class="flex flex-1 flex-col justify-between bg-[#0284C7] px-5 pt-5 pb-6 text-white">
@@ -664,7 +671,7 @@ function openOrdersTracker() {
               <!-- Crisp Warm Cream Pill CTA -->
               <button
                 type="button"
-                class="min-h-[48px] flex-1 rounded-full bg-[#F7F4ED] px-5 py-3 text-base font-extrabold text-[#0F172A] shadow-md transition hover:bg-white"
+                class="min-h-[48px] flex-1 rounded-full bg-[#F7F4ED] px-5 py-3 text-base font-extrabold text-[#0F172A] shadow-md transition duration-200 hover:bg-white active:scale-[0.97]"
                 @click="addDetailToCart"
               >
                 Tambah Pesanan
@@ -672,7 +679,8 @@ function openOrdersTracker() {
             </div>
           </div>
         </div>
-      </main>
+        </main>
+      </Transition>
 
       <!-- ========================================================= -->
       <!-- VIEW 3: BUYER / CHECKOUT (No Buyer Name Input)            -->
@@ -1057,7 +1065,7 @@ function openOrdersTracker() {
                     step.state === 'done'
                       ? 'bg-[#0284C7] text-white'
                       : step.state === 'active'
-                        ? 'bg-[#E05A47] text-white ring-4 ring-[#E05A47]/20'
+                        ? 'animate-pulse bg-[#E05A47] text-white ring-4 ring-[#E05A47]/25'
                         : 'border-2 border-[#CBD5E1] bg-white text-[#94A3B8]'
                   "
                 >

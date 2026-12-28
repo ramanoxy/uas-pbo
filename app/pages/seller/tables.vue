@@ -153,11 +153,12 @@ function triggerPrint() {
     </main>
 
     <!-- Preview Cetak QR Meja Modal -->
-    <div
-      v-if="previewTable"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4"
-      @click.self="previewTable = null"
-    >
+    <Transition name="modal-pop">
+      <div
+        v-if="previewTable"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4 backdrop-blur-[2px]"
+        @click.self="previewTable = null"
+      >
       <div class="w-full max-w-[420px] overflow-hidden rounded-3xl border-2 border-[#0284C7] bg-white shadow-2xl">
         <!-- Printable Table-Tent Header -->
         <div class="bg-[#0284C7] px-6 py-5 text-center text-white">
@@ -201,7 +202,7 @@ function triggerPrint() {
             </button>
             <button
               type="button"
-              class="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0284C7] px-4 py-2 text-sm font-bold text-white hover:bg-[#0369A1]"
+              class="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0284C7] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#0369A1] active:scale-[0.98]"
               @click="triggerPrint"
             >
               <Printer class="h-4 w-4" />
@@ -210,14 +211,16 @@ function triggerPrint() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </Transition>
 
     <!-- Modal Tambah Meja/Gazebo -->
-    <div
-      v-if="showAddModal"
-      class="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4"
-      @click.self="showAddModal = false"
-    >
+    <Transition name="modal-pop">
+      <div
+        v-if="showAddModal"
+        class="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px]"
+        @click.self="showAddModal = false"
+      >
       <div class="w-full max-w-[400px] rounded-2xl border border-[#E5E0D5] bg-white p-6 shadow-2xl">
         <div class="flex items-center justify-between border-b border-[#E5E0D5] pb-3">
           <h2 class="text-lg font-extrabold text-[#0F172A]">Tambah Meja / Gazebo</h2>
@@ -272,13 +275,14 @@ function triggerPrint() {
             </button>
             <button
               type="submit"
-              class="min-h-[40px] rounded-xl bg-[#0284C7] px-5 py-2 text-sm font-bold text-white hover:bg-[#0369A1]"
+              class="min-h-[40px] rounded-xl bg-[#0284C7] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#0369A1] active:scale-[0.98]"
             >
               Generate QR
             </button>
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </Transition>
   </div>
 </template>

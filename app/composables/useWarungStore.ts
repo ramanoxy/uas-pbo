@@ -15,7 +15,7 @@ import {
 import { SEED_MENUS, SEED_ORDERS, SEED_TABLES } from '~/data/seed'
 import { formatCurrentWib } from '~/utils/format'
 
-const STORAGE_KEY = 'janti-park-warung-state-v1'
+const STORAGE_KEY = 'janti-park-warung-state-v2'
 
 interface PersistedState {
   tables: MejaDTO[]

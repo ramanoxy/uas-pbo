@@ -243,11 +243,12 @@ function saveMenu() {
     </main>
 
     <!-- Modal Tambah / Edit Menu -->
-    <div
-      v-if="showModal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4"
-      @click.self="showModal = false"
-    >
+    <Transition name="modal-pop">
+      <div
+        v-if="showModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px]"
+        @click.self="showModal = false"
+      >
       <div class="w-full max-w-[480px] rounded-2xl border border-[#E5E0D5] bg-white p-6 shadow-2xl">
         <div class="flex items-center justify-between border-b border-[#E5E0D5] pb-3.5">
           <h2 class="text-lg font-extrabold text-[#0F172A]">
@@ -345,20 +346,21 @@ function saveMenu() {
           <div class="flex justify-end gap-2.5 border-t border-[#E5E0D5] pt-4">
             <button
               type="button"
-              class="min-h-[42px] rounded-xl border border-[#E5E0D5] px-4 py-2 text-sm font-bold text-[#475569] hover:bg-[#F7F4ED]"
+              class="min-h-[42px] rounded-xl border border-[#E5E0D5] px-4 py-2 text-sm font-bold text-[#475569] transition hover:bg-[#F7F4ED] active:scale-[0.98]"
               @click="showModal = false"
             >
               Batal
             </button>
             <button
               type="submit"
-              class="min-h-[42px] rounded-xl bg-[#0284C7] px-5 py-2 text-sm font-bold text-white hover:bg-[#0369A1]"
+              class="min-h-[42px] rounded-xl bg-[#0284C7] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#0369A1] active:scale-[0.98]"
             >
               Simpan Menu
             </button>
           </div>
         </form>
       </div>
-    </div>
+      </div>
+    </Transition>
   </div>
 </template>
