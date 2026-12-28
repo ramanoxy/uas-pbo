@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MenuDTO } from '~/models'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     visualKey: MenuDTO['visualKey']
     gambar?: string
@@ -15,6 +15,24 @@ withDefaults(
     dimmed: false,
   }
 )
+
+const defaultPhotoMap: Record<MenuDTO['visualKey'], string> = {
+  gurame: '/images/menu/gurame-bakar.png',
+  nila: '/images/menu/nila-goreng.png',
+  lele: '/images/menu/lele-bakar.png',
+  'es-jeruk': '/images/menu/es-jeruk.png',
+  'es-teh': '/images/menu/es-teh.png',
+  kangkung: '/images/menu/cah-kangkung.png',
+  mendoan: '/images/menu/tempe-mendoan.png',
+  sambal: '/images/menu/sambal-lalapan.png',
+}
+
+const imgFailed = ref(false)
+const resolvedSrc = computed(() => props.gambar || defaultPhotoMap[props.visualKey])
+
+watch(resolvedSrc, () => {
+  imgFailed.value = false
+})
 
 const sizeClasses: Record<'sm' | 'md' | 'hero', string> = {
   sm: 'h-12 w-12 rounded-xl',
@@ -30,11 +48,12 @@ const sizeClasses: Record<'sm' | 'md' | 'hero', string> = {
   >
     <!-- Real Menu Photo Slot (slightly scaled so dark ceramic rim fills circle cleanly edge-to-edge) -->
     <img
-      v-if="gambar"
-      :src="gambar"
+      v-if="resolvedSrc && !imgFailed"
+      :src="resolvedSrc"
       :alt="alt"
       class="h-full w-full scale-[1.12] object-cover transition-transform duration-500 ease-out"
       loading="lazy"
+      @error="imgFailed = true"
     >
 
     <!-- Editorial Vector Dish Fallback matching Figma -->

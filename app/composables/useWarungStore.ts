@@ -15,7 +15,7 @@ import {
 import { SEED_MENUS, SEED_ORDERS, SEED_TABLES } from '~/data/seed'
 import { formatCurrentWib } from '~/utils/format'
 
-const STORAGE_KEY = 'janti-park-warung-state-v2'
+const STORAGE_KEY = 'janti-park-warung-state-v3'
 
 interface PersistedState {
   tables: MejaDTO[]
@@ -61,7 +61,13 @@ export function useWarungStore() {
       }
       const parsed = JSON.parse(raw) as PersistedState
       if (Array.isArray(parsed.tables)) tables.value = parsed.tables
-      if (Array.isArray(parsed.menus)) menus.value = parsed.menus
+      if (Array.isArray(parsed.menus)) {
+        const seedById = new Map(SEED_MENUS.map((m) => [m.idMenu, m]))
+        menus.value = parsed.menus.map((m) => ({
+          ...m,
+          gambar: m.gambar || seedById.get(m.idMenu)?.gambar,
+        }))
+      }
       if (Array.isArray(parsed.orders)) orders.value = parsed.orders
       if (typeof parsed.orderCounter === 'number') orderCounter.value = parsed.orderCounter
     } catch {
