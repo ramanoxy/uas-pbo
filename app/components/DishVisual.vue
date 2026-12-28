@@ -18,14 +18,14 @@ withDefaults(
 
 const sizeClasses: Record<'sm' | 'md' | 'hero', string> = {
   sm: 'h-12 w-12 rounded-xl',
-  md: 'h-[98px] w-[98px] rounded-full',
+  md: 'h-[92px] w-[92px] rounded-full',
   hero: 'h-[196px] w-[196px] rounded-full',
 }
 </script>
 
 <template>
   <div
-    class="relative shrink-0 overflow-hidden bg-[#1E293B] shadow-[0_10px_24px_rgba(15,23,42,0.22)] ring-4 ring-[#0F172A]/90 transition-transform duration-300"
+    class="relative shrink-0 overflow-hidden bg-[#1E293B] shadow-[0_8px_20px_rgba(15,23,42,0.22)] ring-2 ring-[#0F172A]/85 transition-transform duration-300"
     :class="[sizeClasses[size], dimmed ? 'opacity-45 grayscale-[30%]' : '']"
   >
     <!-- Real Menu Photo Slot (auto-crops cleanly when real Janti Park photo URL is provided) -->

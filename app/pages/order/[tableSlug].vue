@@ -404,7 +404,7 @@ function openOrdersTracker() {
           >
             <!-- Top Biru Muda Block with Overlapping Circular Plate -->
             <div
-              class="relative mb-5 h-[112px] w-full rounded-2xl p-2.5 transition"
+              class="relative mb-6 h-[126px] w-full rounded-2xl px-3 pt-2.5 transition"
               :class="[
                 !item.stokTersedia
                   ? 'bg-[#0284C7]/35'
@@ -413,10 +413,11 @@ function openOrdersTracker() {
                     : 'bg-[#0284C7] group-hover:bg-[#0369A1]',
               ]"
             >
-              <!-- Decorative soft light-blue wave highlight -->
-              <div
-                class="pointer-events-none absolute -top-4 -right-4 h-20 w-20 rounded-full bg-[#38BDF8]/30"
-              />
+              <!-- Clipped decorative soft light-blue wave highlight (never bleeds outside card!) -->
+              <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                <div class="absolute -top-5 -right-5 h-24 w-24 rounded-full bg-[#38BDF8]/30" />
+                <div class="absolute -bottom-8 -left-6 h-20 w-20 rounded-full bg-white/10" />
+              </div>
 
               <!-- Top Status + Price Row -->
               <div class="relative z-10 flex items-center justify-between gap-1">
@@ -448,7 +449,7 @@ function openOrdersTracker() {
               </div>
 
               <!-- Overlapping Circular Plate Photo Slot -->
-              <div class="absolute -bottom-5 left-1/2 -translate-x-1/2">
+              <div class="absolute -bottom-4 left-1/2 z-10 -translate-x-1/2">
                 <div class="relative">
                   <DishVisual
                     :visual-key="item.visualKey"
@@ -470,7 +471,7 @@ function openOrdersTracker() {
 
             <!-- Dish Title + 2-Line Description + Coral Arrow -->
             <h2
-              class="mt-1.5 text-[15px] font-bold leading-snug"
+              class="mt-1 text-[15px] font-bold leading-snug"
               :class="item.stokTersedia ? 'text-[#0369A1]' : 'text-[#475569]'"
             >
               {{ item.nama }}
