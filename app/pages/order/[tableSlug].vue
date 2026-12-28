@@ -295,29 +295,45 @@ function openOrdersTracker() {
       <!-- SHARED EDITORIAL HEADER + BIRU MUDA CATEGORY BAR (Menu & Detail) -->
       <!-- ========================================================= -->
       <template v-if="activeView === 'menu' || activeView === 'detail'">
-        <header class="flex items-center justify-between bg-[#F7F4ED] px-4 pt-4 pb-3">
+        <header class="grid grid-cols-[1fr_auto_1fr] items-center bg-[#F7F4ED] px-4 pt-3.5 pb-3">
+          <!-- Left: Table / Gazebo Identity -->
           <button
             type="button"
-            class="flex min-h-[44px] items-center gap-1.5 text-left"
+            class="flex min-h-[44px] flex-col items-start justify-center justify-self-start text-left transition active:scale-95"
             @click="activeView = 'menu'"
           >
-            <span class="text-lg font-extrabold tracking-tight text-[#0369A1]">
+            <span class="text-[10px] font-bold tracking-wider text-[#475569] uppercase">
+              Lokasi Anda
+            </span>
+            <span class="text-[15px] font-extrabold leading-tight tracking-tight text-[#0369A1]">
               {{ currentTable.nomorMeja }}
             </span>
           </button>
 
-          <!-- Centered Circular Warung Emblem -->
-          <div
-            class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#0284C7] bg-[#E0F2FE] shadow-sm"
-            title="Warung Kuliner Janti Park"
-          >
-            <Waves class="h-5 w-5 text-[#0369A1]" />
-          </div>
-
-          <!-- Right Pesanan Saya / Cart Button (>= 44px target) -->
+          <!-- Dead-Center: Janti Park Brand Identity (always 100% centered) -->
           <button
             type="button"
-            class="relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center rounded-xl px-1.5 text-[#0369A1] transition hover:bg-[#E0F2FE]/60"
+            class="flex flex-col items-center justify-center justify-self-center transition active:scale-95"
+            title="Warung Kuliner Janti Park"
+            @click="activeView = 'menu'"
+          >
+            <div
+              class="relative flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#0284C7] bg-[#E0F2FE] shadow-sm"
+            >
+              <Waves class="h-5 w-5 text-[#0369A1]" />
+              <span
+                class="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#F7F4ED] bg-[#FACC15]"
+              />
+            </div>
+            <span class="mt-0.5 text-[11px] font-extrabold tracking-tight text-[#0369A1]">
+              Janti Park
+            </span>
+          </button>
+
+          <!-- Right: Pesanan Saya / Cart Button (>= 44px target) -->
+          <button
+            type="button"
+            class="relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center justify-self-end rounded-xl px-1.5 text-[#0369A1] transition hover:bg-[#E0F2FE]/60 active:scale-95"
             @click="cartTotalItems > 0 ? (activeView = 'checkout') : openOrdersTracker()"
           >
             <div class="relative">
