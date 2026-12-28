@@ -1,0 +1,22 @@
+# Nuxt / Node
+node_modules
+.nuxt
+.output
+.nitro
+.cache
+dist
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Superpowers local scratch & subagent artifacts
+.superpowers/

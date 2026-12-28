@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand: Biru Muda (Sky-Ocean) */
+  --color-sky-brand-400: #38BDF8;
+  --color-sky-brand-600: #0284C7;
+  --color-sky-brand-700: #0369A1;
+  --color-sky-brand-50: #E0F2FE;
+
+  /* Accent: Coral-Red & Sun Yellow */
+  --color-coral-500: #E05A47;
+  --color-coral-600: #C94635;
+  --color-sun-400: #FACC15;
+
+  /* Surfaces: Warm Cream + Pure White */
+  --color-cream-canvas: #F7F4ED;
+  --color-cream-border: #E5E0D5;
+  --color-surface-white: #FFFFFF;
+
+  /* Typography */
+  --color-ink-primary: #0F172A;
+  --color-ink-secondary: #475569;
+
+  /* Semantic Status */
+  --color-status-success-bg: #DCFCE7;
+  --color-status-success-text: #166534;
+  --color-status-warning-bg: #FEF3C7;
+  --color-status-warning-text: #92400E;
+  --color-status-info-bg: #E0F2FE;
+  --color-status-info-text: #0369A1;
+  --color-status-danger-bg: #FEE2E2;
+  --color-status-danger-text: #991B1B;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream-canvas);
+    color: var(--color-ink-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-cream-canvas);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly for horizontal pill rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
