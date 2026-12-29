@@ -7,14 +7,17 @@ import {
   Clock,
   Coffee,
   Cookie,
+  CreditCard,
   Download,
   Fish,
   Heart,
   LayoutGrid,
+  Loader2,
   Minus,
   Plus,
   QrCode,
   RefreshCw,
+  ShieldCheck,
   ShoppingBag,
   Trash2,
   Utensils,
@@ -42,10 +45,18 @@ const {
   findTableBySlug,
   createOrder,
   confirmPayment,
+  updateMidtransSession,
   expireQrisOrder,
   regenerateQris,
   switchPaymentToCash,
 } = useWarungStore()
+
+const {
+  isCreating: isMidtransLoading,
+  snapError: midtransError,
+  createSnapSession,
+  openRealSnapPopup,
+} = useMidtransSnap()
 
 const currentTable = computed(() => findTableBySlug(tableSlug.value))
 
@@ -159,8 +170,10 @@ function removeCartEntry(id: string) {
 }
 
 // Checkout & Payment State
-const selectedPaymentMethod = ref<MetodePembayaran>('QRIS')
+const selectedPaymentMethod = ref<MetodePembayaran>('MIDTRANS')
 const activeOrderId = ref<string | null>(null)
+const showMidtransModal = ref(false)
+const midtransNotice = ref<string | null>(null)
 
 const tableOrders = computed(() =>
   orders.value.filter((o) => o.meja.slug === currentTable.value.slug)
@@ -173,7 +186,7 @@ const activeOrder = computed(() => {
   return tableOrders.value[0] || null
 })
 
-function submitCheckout() {
+async function submitCheckout() {
   if (cart.value.length === 0) return
   const created = createOrder({
     tableSlug: currentTable.value.slug,
@@ -187,6 +200,72 @@ function submitCheckout() {
   activeOrderId.value = created.idPesanan
   cart.value = []
   activeView.value = 'payment'
+
+  if (selectedPaymentMethod.value === 'MIDTRANS') {
+    await launchMidtransPayment()
+  }
+}
+
+async function launchMidtransPayment() {
+  if (!activeOrder.value) return
+  midtransNotice.value = null
+  try {
+    const session = await createSnapSession(activeOrder.value)
+    updateMidtransSession(activeOrder.value.idPesanan, {
+      snapToken: session.token,
+      redirectUrl: session.redirectUrl,
+      mode: session.mode,
+    })
+
+    if (session.mode === 'SANDBOX_API') {
+      await openRealSnapPopup(session, {
+        onSuccess: (result) => {
+          const channel = result?.payment_type
+            ? String(result.payment_type).replace(/_/g, ' ').toUpperCase()
+            : 'Midtrans Sandbox'
+          if (activeOrder.value) {
+            confirmPayment(activeOrder.value.idPesanan, channel)
+            activeView.value = 'status'
+          }
+        },
+        onPending: () => {
+          midtransNotice.value =
+            'Pembayaran berstatus pending. Klik tombol di bawah untuk membuka kembali popup Midtrans.'
+        },
+        onError: () => {
+          midtransNotice.value = 'Pembayaran Midtrans gagal diproses. Silakan coba lagi.'
+        },
+        onClose: () => {
+          midtransNotice.value =
+            'Popup Midtrans ditutup sebelum selesai. Kamu bisa membukanya kembali kapan saja.'
+        },
+      })
+    } else {
+      showMidtransModal.value = true
+    }
+  } catch {
+    midtransNotice.value =
+      midtransError.value || 'Gagal terhubung ke Midtrans. Coba lagi atau ubah ke Bayar di Kasir.'
+  }
+}
+
+function handleMidtransSimSuccess(channelLabel: string) {
+  showMidtransModal.value = false
+  if (!activeOrder.value) return
+  confirmPayment(activeOrder.value.idPesanan, channelLabel)
+  activeView.value = 'status'
+}
+
+function handleMidtransSimPending() {
+  showMidtransModal.value = false
+  midtransNotice.value =
+    'Simulasi pembayaran ditunda (Pending). Klik "Buka Midtrans Snap" untuk melanjutkan pembayaran.'
+}
+
+function handleMidtransSimExpire() {
+  showMidtransModal.value = false
+  if (!activeOrder.value) return
+  expireQrisOrder(activeOrder.value.idPesanan)
 }
 
 function simulateQrisPaid() {
@@ -767,9 +846,45 @@ function openOrdersTracker() {
             </div>
           </section>
 
-          <!-- Payment Method Selection (2 Large Radio Cards) -->
+          <!-- Payment Method Selection (3 Large Radio Cards) -->
           <section class="space-y-2.5">
             <h2 class="text-sm font-bold text-[#0F172A]">Pilih Metode Pembayaran</h2>
+
+            <button
+              type="button"
+              class="flex min-h-[78px] w-full items-start gap-3.5 rounded-2xl border-2 p-4 text-left transition"
+              :class="
+                selectedPaymentMethod === 'MIDTRANS'
+                  ? 'border-[#0284C7] bg-[#E0F2FE]/60'
+                  : 'border-[#E5E0D5] bg-white'
+              "
+              @click="selectedPaymentMethod = 'MIDTRANS'"
+            >
+              <div
+                class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2"
+                :class="
+                  selectedPaymentMethod === 'MIDTRANS'
+                    ? 'border-[#0284C7] bg-[#0284C7]'
+                    : 'border-[#94A3B8]'
+                "
+              >
+                <span v-if="selectedPaymentMethod === 'MIDTRANS'" class="h-2 w-2 rounded-full bg-white" />
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-base font-bold text-[#0F172A]">
+                    <CreditCard class="h-4 w-4 text-[#0369A1]" />
+                    Midtrans Snap
+                  </span>
+                  <span class="rounded-full bg-[#0B2239] px-2 py-0.5 text-[10px] font-bold text-[#FACC15]">
+                    Sandbox
+                  </span>
+                </div>
+                <p class="mt-1 text-xs text-[#475569]">
+                  GoPay, QRIS, Virtual Account (BCA/BNI/BRI), ShopeePay &amp; Kartu Kredit · Simulasi gateway
+                </p>
+              </div>
+            </button>
 
             <button
               type="button"
@@ -866,13 +981,139 @@ function openOrdersTracker() {
             <span>Menu</span>
           </button>
           <h1 class="text-lg font-bold text-[#0F172A]">
-            {{ activeOrder.pembayaran.metode === 'QRIS' ? 'Pembayaran QRIS' : 'Bayar di Kasir' }}
+            {{
+              activeOrder.pembayaran.metode === 'MIDTRANS'
+                ? 'Pembayaran Midtrans'
+                : activeOrder.pembayaran.metode === 'QRIS'
+                  ? 'Pembayaran QRIS'
+                  : 'Bayar di Kasir'
+            }}
           </h1>
         </header>
 
         <main class="flex-1 space-y-4 px-4 py-5">
+          <!-- Midtrans Snap Payment Flow -->
+          <template v-if="activeOrder.pembayaran.metode === 'MIDTRANS'">
+            <div class="text-center">
+              <p class="text-xs font-semibold text-[#475569]">
+                {{ activeOrder.meja.nomorMeja }} · #{{ activeOrder.kodePesanan }}
+              </p>
+              <p class="mt-1 text-[28px] font-extrabold text-[#0369A1] tabular-nums">
+                {{ formatRupiah(activeOrder.total) }}
+              </p>
+            </div>
+
+            <div
+              v-if="activeOrder.pembayaran.statusBayar !== 'KEDALUWARSA'"
+              class="overflow-hidden rounded-2xl border border-[#E5E0D5] bg-white shadow-sm"
+            >
+              <div class="flex items-center justify-between bg-[#0B2239] px-4 py-3 text-white">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-6 w-6 items-center justify-center rounded-md bg-[#0EA5E9] text-xs font-extrabold">
+                    M
+                  </span>
+                  <span class="text-sm font-extrabold">Midtrans Snap</span>
+                </div>
+                <span class="rounded bg-[#FACC15] px-2 py-0.5 text-[10px] font-extrabold text-[#0F172A]">
+                  {{
+                    activeOrder.pembayaran.midtransMode === 'SANDBOX_API'
+                      ? 'SANDBOX LIVE'
+                      : 'SIMULATOR'
+                  }}
+                </span>
+              </div>
+
+              <div class="p-5 text-center">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-[#475569]">Batas Waktu</span>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-1 font-bold text-[#92400E] tabular-nums"
+                  >
+                    <Clock class="h-3.5 w-3.5" />
+                    {{ remainingText }}
+                  </span>
+                </div>
+
+                <div class="mt-4 rounded-xl bg-[#F8FAFC] p-3.5 text-left text-xs text-[#475569]">
+                  <p class="font-bold text-[#0F172A]">Mendukung berbagai metode bayar:</p>
+                  <p class="mt-1 leading-relaxed">
+                    GoPay / QRIS, ShopeePay, BCA / BNI / BRI Virtual Account, dan Kartu Kredit Sandbox.
+                  </p>
+                  <p
+                    v-if="activeOrder.pembayaran.snapToken"
+                    class="mt-2 font-mono text-[11px] text-[#64748B]"
+                  >
+                    Snap Token: {{ activeOrder.pembayaran.snapToken }}
+                  </p>
+                </div>
+
+                <p
+                  v-if="midtransNotice"
+                  class="mt-3 rounded-xl bg-[#FEF3C7] px-3 py-2 text-left text-xs font-semibold text-[#92400E]"
+                >
+                  {{ midtransNotice }}
+                </p>
+
+                <div class="mt-5 space-y-2.5">
+                  <button
+                    type="button"
+                    :disabled="isMidtransLoading"
+                    class="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0284C7] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0369A1] disabled:opacity-70"
+                    @click="launchMidtransPayment"
+                  >
+                    <Loader2 v-if="isMidtransLoading" class="h-4 w-4 animate-spin" />
+                    <ShieldCheck v-else class="h-4 w-4" />
+                    <span>
+                      {{ isMidtransLoading ? 'Menyiapkan Midtrans...' : 'Buka Popup Midtrans Snap' }}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="min-h-[44px] w-full rounded-full border-2 border-[#0284C7] bg-white px-5 py-2.5 text-sm font-bold text-[#0369A1] hover:bg-[#E0F2FE]/50"
+                    @click="handleSwitchToCash"
+                  >
+                    Ubah ke Bayar di Kasir
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Midtrans Expired / Failed Card -->
+            <div
+              v-else
+              class="rounded-2xl border border-[#E5E0D5] bg-white p-5 text-center shadow-sm"
+            >
+              <span
+                class="inline-block rounded-full bg-[#FEE2E2] px-4 py-1.5 text-sm font-extrabold text-[#991B1B]"
+              >
+                Transaksi Midtrans Gagal / Kedaluwarsa
+              </span>
+              <p class="mt-3 text-sm leading-relaxed text-[#475569]">
+                Sesi pembayaran untuk <strong>#{{ activeOrder.kodePesanan }}</strong> telah berakhir. Pesananmu tetap tersimpan.
+              </p>
+              <div class="mt-5 space-y-2.5">
+                <button
+                  type="button"
+                  :disabled="isMidtransLoading"
+                  class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#E05A47] px-5 py-3 text-base font-bold text-white hover:bg-[#C94635]"
+                  @click="launchMidtransPayment"
+                >
+                  <RefreshCw class="h-4 w-4" />
+                  <span>Buat Sesi Midtrans Baru</span>
+                </button>
+                <button
+                  type="button"
+                  class="min-h-[48px] w-full rounded-full border-2 border-[#0284C7] bg-white px-5 py-3 text-sm font-bold text-[#0369A1] hover:bg-[#E0F2FE]/50"
+                  @click="handleSwitchToCash"
+                >
+                  Ubah ke Bayar di Kasir
+                </button>
+              </div>
+            </div>
+          </template>
+
           <!-- QRIS Payment Flow -->
-          <template v-if="activeOrder.pembayaran.metode === 'QRIS'">
+          <template v-else-if="activeOrder.pembayaran.metode === 'QRIS'">
             <div class="text-center">
               <p class="text-xs font-semibold text-[#475569]">
                 {{ activeOrder.meja.nomorMeja }} · #{{ activeOrder.kodePesanan }}
@@ -1033,10 +1274,14 @@ function openOrdersTracker() {
             <StatusBadge
               :status="
                 activeOrder.pembayaran.statusBayar === 'LUNAS'
-                  ? activeOrder.pembayaran.metode === 'QRIS'
-                    ? 'Lunas QRIS'
-                    : 'Selesai'
-                  : 'Bayar di Kasir'
+                  ? activeOrder.pembayaran.metode === 'MIDTRANS'
+                    ? 'Lunas Midtrans'
+                    : activeOrder.pembayaran.metode === 'QRIS'
+                      ? 'Lunas QRIS'
+                      : 'Selesai'
+                  : activeOrder.pembayaran.metode === 'MIDTRANS'
+                    ? 'Menunggu Midtrans'
+                    : 'Bayar di Kasir'
               "
             />
           </div>
@@ -1131,7 +1376,11 @@ function openOrdersTracker() {
 
             <div class="mt-4 flex items-center justify-between border-t border-dashed border-[#E5E0D5] pt-3">
               <span class="text-sm font-semibold text-[#475569]">
-                Total ({{ activeOrder.pembayaran.metode }})
+                Total ({{
+                  activeOrder.pembayaran.metode === 'MIDTRANS' && activeOrder.pembayaran.midtransChannel
+                    ? `Midtrans · ${activeOrder.pembayaran.midtransChannel}`
+                    : activeOrder.pembayaran.metode
+                }})
               </span>
               <span class="text-lg font-extrabold text-[#0369A1] tabular-nums">
                 {{ formatRupiah(activeOrder.total) }}
@@ -1150,6 +1399,18 @@ function openOrdersTracker() {
           </button>
         </div>
       </template>
+      <!-- Midtrans Snap Local Sandbox Simulator Modal -->
+      <MidtransSnapModal
+        v-if="activeOrder && activeOrder.pembayaran.metode === 'MIDTRANS'"
+        :open="showMidtransModal"
+        :order="activeOrder"
+        :snap-token="activeOrder.pembayaran.snapToken || activeOrder.kodePesanan"
+        :remaining-text="remainingText"
+        @close="showMidtransModal = false"
+        @success="handleMidtransSimSuccess"
+        @pending="handleMidtransSimPending"
+        @expire="handleMidtransSimExpire"
+      />
     </div>
   </div>
 </template>

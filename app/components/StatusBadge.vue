@@ -1,6 +1,8 @@
 <script setup lang="ts">
 export type BadgeKind =
   | 'Lunas QRIS'
+  | 'Lunas Midtrans'
+  | 'Menunggu Midtrans'
   | 'Bayar di Kasir'
   | 'Baru (Lunas)'
   | 'Dimasak'
@@ -17,6 +19,8 @@ const props = defineProps<{
 
 const styleMap: Record<BadgeKind, { bg: string; text: string; dot: string }> = {
   'Lunas QRIS': { bg: 'bg-[#DCFCE7]', text: 'text-[#166534]', dot: 'bg-[#166534]' },
+  'Lunas Midtrans': { bg: 'bg-[#DCFCE7]', text: 'text-[#166534]', dot: 'bg-[#0EA5E9]' },
+  'Menunggu Midtrans': { bg: 'bg-[#E0F2FE]', text: 'text-[#0369A1]', dot: 'bg-[#0284C7]' },
   Selesai: { bg: 'bg-[#DCFCE7]', text: 'text-[#166534]', dot: 'bg-[#166534]' },
   'Bayar di Kasir': { bg: 'bg-[#FEF3C7]', text: 'text-[#92400E]', dot: 'bg-[#D97706]' },
   Dimasak: { bg: 'bg-[#FEF3C7]', text: 'text-[#92400E]', dot: 'bg-[#D97706]' },

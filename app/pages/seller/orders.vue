@@ -166,9 +166,13 @@ function handleNextStage(order: PesananDTO, next: StatusPesanan) {
               <StatusBadge
                 :status="
                   order.status === 'MENUNGGU_PEMBAYARAN'
-                    ? 'Bayar di Kasir'
+                    ? order.pembayaran.metode === 'MIDTRANS'
+                      ? 'Menunggu Midtrans'
+                      : 'Bayar di Kasir'
                     : order.status === 'BARU_LUNAS'
-                      ? 'Lunas QRIS'
+                      ? order.pembayaran.metode === 'MIDTRANS'
+                        ? 'Lunas Midtrans'
+                        : 'Lunas QRIS'
                       : order.status === 'DIMASAK'
                         ? 'Dimasak'
                         : order.status === 'SIAP_DIANTAR'

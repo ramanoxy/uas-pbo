@@ -3,6 +3,7 @@ import {
   Meja,
   Menu,
   PembayaranKasir,
+  PembayaranMidtrans,
   PembayaranQRIS,
   Pesanan,
   type MejaDTO,
@@ -132,7 +133,9 @@ export function useWarungStore() {
     const pembayaran =
       params.metode === 'QRIS'
         ? new PembayaranQRIS(`TRX-${seq}`, total)
-        : new PembayaranKasir(`TRX-${seq}`, total, kodePesanan)
+        : params.metode === 'MIDTRANS'
+          ? new PembayaranMidtrans(`TRX-${seq}`, total)
+          : new PembayaranKasir(`TRX-${seq}`, total, kodePesanan)
 
     pembayaran.prosesBayar()
 
@@ -153,15 +156,37 @@ export function useWarungStore() {
     return pesanan
   }
 
-  function confirmPayment(idPesanan: string) {
+  function confirmPayment(idPesanan: string, midtransChannel?: string) {
     orders.value = orders.value.map((o) => {
       if (o.idPesanan !== idPesanan) return o
       const p = new Pesanan(o)
+      if (midtransChannel && p.pembayaran instanceof PembayaranMidtrans) {
+        p.pembayaran.midtransChannel = midtransChannel
+      }
       p.pembayaran.konfirmasiLunas()
       p.ubahStatus('BARU_LUNAS')
       return p.toJSON()
     })
     syncTableOccupancy()
+    saveToStorage()
+  }
+
+  function updateMidtransSession(
+    idPesanan: string,
+    payload: {
+      snapToken: string
+      redirectUrl?: string
+      mode: 'SANDBOX_API' | 'SIMULASI_LOKAL'
+    }
+  ) {
+    orders.value = orders.value.map((o) => {
+      if (o.idPesanan !== idPesanan) return o
+      const p = new Pesanan(o)
+      if (p.pembayaran instanceof PembayaranMidtrans) {
+        p.pembayaran.setSnapSession(payload)
+      }
+      return p.toJSON()
+    })
     saveToStorage()
   }
 
@@ -270,6 +295,7 @@ export function useWarungStore() {
     findTableBySlug,
     createOrder,
     confirmPayment,
+    updateMidtransSession,
     expireQrisOrder,
     regenerateQris,
     switchPaymentToCash,

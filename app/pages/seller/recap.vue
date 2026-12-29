@@ -16,7 +16,9 @@ const cashOrders = computed(() =>
   paidOrders.value.filter((o) => o.pembayaran.metode === 'KASIR')
 )
 const qrisOrders = computed(() =>
-  paidOrders.value.filter((o) => o.pembayaran.metode === 'QRIS')
+  paidOrders.value.filter(
+    (o) => o.pembayaran.metode === 'QRIS' || o.pembayaran.metode === 'MIDTRANS'
+  )
 )
 
 const cashRevenue = computed(() => cashOrders.value.reduce((s, o) => s + o.total, 0))
@@ -118,7 +120,7 @@ function downloadCsv() {
         </div>
 
         <div class="rounded-2xl border border-[#E5E0D5] bg-white p-5 shadow-sm">
-          <p class="text-xs font-bold text-[#475569]">Pemasukan QRIS</p>
+          <p class="text-xs font-bold text-[#475569]">Pemasukan QRIS &amp; Midtrans</p>
           <p class="mt-2 text-2xl font-extrabold text-[#166534] tabular-nums">
             {{ formatRupiah(qrisRevenue) }}
           </p>
@@ -131,7 +133,7 @@ function downloadCsv() {
       <!-- Proportional QRIS vs Tunai Split Bar -->
       <div class="mt-4 rounded-2xl border border-[#E5E0D5] bg-white p-4 shadow-sm">
         <div class="flex items-center justify-between text-xs font-bold">
-          <span class="text-[#0369A1]">QRIS {{ qrisShare }}%</span>
+          <span class="text-[#0369A1]">Digital (QRIS / Midtrans) {{ qrisShare }}%</span>
           <span class="text-[#92400E]">Tunai Kasir {{ cashShare }}%</span>
         </div>
         <div class="mt-2 flex h-3 overflow-hidden rounded-full bg-[#F7F4ED]">
@@ -146,7 +148,7 @@ function downloadCsv() {
           <h2 class="text-base font-extrabold text-[#0F172A]">Riwayat Transaksi Harian</h2>
           <div class="flex gap-1.5">
             <button
-              v-for="m in (['SEMUA', 'QRIS', 'KASIR'] as const)"
+              v-for="m in (['SEMUA', 'MIDTRANS', 'QRIS', 'KASIR'] as const)"
               :key="m"
               type="button"
               class="min-h-[32px] rounded-full border px-3 py-1 text-xs font-bold transition"
@@ -157,7 +159,15 @@ function downloadCsv() {
               "
               @click="methodFilter = m"
             >
-              {{ m === 'SEMUA' ? 'Semua Metode' : m === 'QRIS' ? 'QRIS' : 'Tunai Kasir' }}
+              {{
+                m === 'SEMUA'
+                  ? 'Semua Metode'
+                  : m === 'MIDTRANS'
+                    ? 'Midtrans'
+                    : m === 'QRIS'
+                      ? 'QRIS'
+                      : 'Tunai Kasir'
+              }}
             </button>
           </div>
         </div>
@@ -186,15 +196,27 @@ function downloadCsv() {
                 <td class="px-4 py-3.5 text-[#475569] tabular-nums">{{ row.waktuPesan }}</td>
                 <td class="px-4 py-3.5 font-semibold text-[#0F172A]">{{ row.meja.nomorMeja }}</td>
                 <td class="px-4 py-3.5 font-medium text-[#0F172A]">
-                  {{ row.pembayaran.metode === 'QRIS' ? 'QRIS' : 'Tunai (Kasir)' }}
+                  {{
+                    row.pembayaran.metode === 'MIDTRANS'
+                      ? row.pembayaran.midtransChannel
+                        ? `Midtrans (${row.pembayaran.midtransChannel})`
+                        : 'Midtrans Snap'
+                      : row.pembayaran.metode === 'QRIS'
+                        ? 'QRIS'
+                        : 'Tunai (Kasir)'
+                  }}
                 </td>
                 <td class="px-4 py-3.5">
                   <StatusBadge
                     :status="
                       row.status === 'MENUNGGU_PEMBAYARAN'
-                        ? 'Bayar di Kasir'
+                        ? row.pembayaran.metode === 'MIDTRANS'
+                          ? 'Menunggu Midtrans'
+                          : 'Bayar di Kasir'
                         : row.status === 'BARU_LUNAS'
-                          ? 'Lunas QRIS'
+                          ? row.pembayaran.metode === 'MIDTRANS'
+                            ? 'Lunas Midtrans'
+                            : 'Lunas QRIS'
                           : row.status === 'DIMASAK'
                             ? 'Dimasak'
                             : row.status === 'SIAP_DIANTAR'
